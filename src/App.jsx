@@ -2,7 +2,8 @@ import React from 'react'
 import TextForming from './components/TextForming.jsx'
 import BasePortal from './components/BasePortal.jsx'
 
-const App = () => {
+function App() {
+
   return (
     <div>
       <BasePortal />
