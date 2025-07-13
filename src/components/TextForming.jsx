@@ -27,8 +27,8 @@ function createTextCoordinates(text, fontSize = 1, spacing = 0.8) {
       const alpha = data[index + 3];
 
       if (alpha > 100) {
-        const xPos = (x - canvas.width / 2) * 0.008 * spacing;
-        const yPos = -(y - canvas.height / 2) * 0.008 * spacing;
+        const xPos = (x - canvas.width / 2) * 0.012 * spacing; // Increased scale
+        const yPos = -(y - canvas.height / 2) * 0.012 * spacing; // Increased scale
         coordinates.push(new THREE.Vector3(xPos, yPos, Math.random() * 0.2 - 0.1));
       }
     }
@@ -57,9 +57,10 @@ function Particles({ textCoordinates }) {
         startPosition: new THREE.Vector3(startX, startY, startZ),
         targetPosition: textCoordinates[i].clone(),
         currentPosition: new THREE.Vector3(startX, startY, startZ),
+        originalPosition: textCoordinates[i].clone(),
         delay: 0,
-        speed: 0.05 + Math.random() * 0.05,
-        size: 0.03 + Math.random() * 0.05,
+        speed: 0.15 + Math.random() * 0.1, // Increased speed
+        size: 0.008 + Math.random() * 0.012, // Much smaller pixels
         color: new THREE.Color().setHSL(
           0.08 + Math.random() * 0.08,
           0.9 + Math.random() * 0.1,
@@ -124,17 +125,17 @@ function Particles({ textCoordinates }) {
 
   return (
     <instancedMesh ref={meshRef} args={[undefined, undefined, particleCount]}>
-      <sphereGeometry args={[1, 4, 3]} />
+      <boxGeometry args={[1, 1, 1]} />
       <meshBasicMaterial transparent opacity={0.95} />
     </instancedMesh>
   );
 }
 
 function Scene() {
-  const pixelCoordinates = useMemo(() => createTextCoordinates('PIXEL', 1.0, 1.0), []);
+  const pixelCoordinates = useMemo(() => createTextCoordinates('PIXEL', 1.2, 1.0), []);
   const saffronCoordinates = useMemo(() => {
-    const coords = createTextCoordinates('SAFFRON', 1.0, 1.0);
-    return coords.map(coord => new THREE.Vector3(coord.x, coord.y - 2.5, coord.z));
+    const coords = createTextCoordinates('SAFFRON', 1.2, 1.0);
+    return coords.map(coord => new THREE.Vector3(coord.x, coord.y - 3.5, coord.z));
   }, []);
 
   const allCoordinates = [...pixelCoordinates, ...saffronCoordinates];
@@ -146,8 +147,6 @@ function Scene() {
       <pointLight position={[-10, -10, 5]} intensity={0.5} color="#ffd700" />
 
       <Particles textCoordinates={allCoordinates} />
-
-  
     </>
   );
 }
@@ -164,8 +163,6 @@ export default function ParticleText() {
       >
         <Scene />
       </Canvas>
-
-     
     </div>
   );
 }
