@@ -1,21 +1,9 @@
 import React, { useRef, useMemo, useState, useEffect } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import { Bloom, BrightnessContrast, EffectComposer } from "@react-three/postprocessing";
 import ParticleText from "./TextForming";
-
-const FractalMaterial = () => {
-  const materialRef = useRef();
-  // Update time uniform
-  useFrame((state) => {
-    if (materialRef.current) {
-      materialRef.current.uniforms.iTime.value = state.clock.elapsedTime;
-    }
-  });
-
-  return <primitive object={material} ref={materialRef} />;
-};
+import SimpleSpaceBackground from "./SimpleSpaceBackground";
 
 const GlowingRing = () => {
   const ringRef = useRef();
@@ -54,10 +42,10 @@ const GlowingRing = () => {
   });
 
   return (
-    <group ref={ringRef} rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.0, -0.5]}>
+    <group ref={ringRef} position={[0, -1.5, 0]} rotation={[-Math.PI / 2.0, 0, 0.78]}>
       <mesh ref={torusRef}>
-        <torusGeometry args={[3.0, 0.13, 16, 64]} />
-        <meshBasicMaterial color={"#bbfcfc"} side={THREE.DoubleSide} />
+        <ringGeometry args={[3.3, 3.0, 4]} />
+        <meshBasicMaterial color={"#FFD700"} side={THREE.DoubleSide} />
       </mesh>
       
     </group>
@@ -67,12 +55,13 @@ const GlowingRing = () => {
 const BasePortal = () => {
   return (
     <div style={{ width: "100vw", height: "100vh", background: "#0a0a0a" }}>
-      <Canvas camera={{ position: [0, 0, 4.5], fov: 65 }}>
-        <ParticleText />
-        {/* <GlowingRing /> */}
+      <Canvas camera={{ position: [0, 0.0, 4.6], fov: 85 }}>
+        <SimpleSpaceBackground />
+        <ParticleText /> 
+        <GlowingRing />
         <EffectComposer>
           <Bloom
-            intensity={1.0}
+            intensity={4.0}
             luminanceThreshold={0.0}
             luminanceSmoothing={0.1}
             height={0}
@@ -82,10 +71,9 @@ const BasePortal = () => {
           />
           <BrightnessContrast
             brightness={-0.25}
-            contrast={0}
+            contrast={0.1}
           />
         </EffectComposer>
-        <OrbitControls />
       </Canvas>
     </div>
   );
