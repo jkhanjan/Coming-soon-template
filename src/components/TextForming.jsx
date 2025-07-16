@@ -6,7 +6,7 @@ import * as THREE from "three";
 const createTextCoordinates = (() => {
   const cache = new Map();
   
-  return (text, fontSize = 1, spacing = 0.8) => {
+  return (text, fontSize = 0.6, spacing = 0.9) => {
     const key = `${text}-${fontSize}-${spacing}`;
     if (cache.has(key)) {
       return cache.get(key);
@@ -20,7 +20,7 @@ const createTextCoordinates = (() => {
     canvas.height = 1102;
 
     context.fillStyle = "white";
-    context.font = `${fontSize * 110}px Arial Black`;
+    context.font = `${fontSize * 100}px Arial Black`;
     context.textAlign = "center";
     context.textBaseline = "middle";
     context.fillText(text, canvas.width / 2, canvas.height / 2);
@@ -285,10 +285,10 @@ const Scene = () => {
     const pixelCoords = createTextCoordinates("PORTAL LOADING", 0.9, 1.0)
       .map(coord => new THREE.Vector3(coord.x, coord.y + 1.5, coord.z));
     
-    const saffronCoords = createTextCoordinates("", 1.2, 1.0)
-      .map(coord => new THREE.Vector3(coord.x, coord.y + 1.5 - 1.8, coord.z));
+    // const saffronCoords = createTextCoordinates("", 1.2, 1.0)
+    //   .map(coord => new THREE.Vector3(coord.x, coord.y + 1.5 - 1.8, coord.z));
     
-    return [...pixelCoords, ...saffronCoords];
+    return [...pixelCoords];
   }, []);
 
   return (

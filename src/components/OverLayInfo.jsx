@@ -5,7 +5,7 @@ const OverLayInfo = () => {
       <h1 className="z-50 text-gray-200 text-4xl p-10 font-mono font-extrabold pointer-events-auto">
         Pixel Saffron
       </h1>
-      
+
       {/* 2. Description - Bottom Left */}
       <div className="absolute bottom-0 left-0 p-10 text-gray-200 pointer-events-auto mb-4">
         <div className="border-l-4 border-while pl-4 max-w-md  ">
@@ -23,16 +23,23 @@ const OverLayInfo = () => {
           </p>
         </div>
       </div>
-      
+
       {/* 3. Connect with us - Bottom Right */}
-      <div className="absolute bottom-0 right-0 p-10 text-gray-200 pointer-events-auto">
+      <div className="absolute bottom-10 right-0 p-10  text-gray-200 pointer-events-auto">
         <div className="flex flex-col items-center gap-2 cursor-pointer hover:text-yellow-500 transition-colors">
           {/* <span className="text-lg font-light">Connect with us</span> */}
-          <img src="/connectWithUs.svg" alt="Connect with us" className="h-[180px]" />
-          <img src="/LinkedIn.svg" className="h-10 hover:scale-[1.1] transition"/>
+          <img
+            src="/connectWithUs.svg"
+            alt="Connect with us"
+            className="h-[180px]"
+          />
+          <img
+            src="/LinkedIn.svg"
+            className="h-10 hover:scale-[1.1] transition"
+          />
         </div>
       </div>
-      
+
       {/* 4. Notify Me - Bottom Center */}
       <div className="absolute bottom-10 left-1/2 transform -translate-x-1/2 pointer-events-auto">
         <button className="flex items-center gap-3 bg-transparent border border-gray-400 rounded-full px-6 py-3 text-gray-200 hover:border-yellow-500 hover:text-yellow-500 transition-colors">
@@ -43,16 +50,14 @@ const OverLayInfo = () => {
         </button>
       </div>
 
+      <div className="absolute top-0 right-0 pointer-events-none">
+        <div className="w-[25vw] h-[25vw] bg-gradient-to-tr from-gray-400/90 to-gray-600/95 rounded-full blur-[120px] opacity-60 translate-x-10 -translate-y-10"></div>
+      </div>
 
- <div className="absolute top-0 right-0 pointer-events-none">
-  <div className="w-[25vw] h-[25vw] bg-gradient-to-tr from-gray-400/90 to-gray-600/95 rounded-full blur-[120px] opacity-60 translate-x-10 -translate-y-10"></div>
-</div>
-
-      
       {/* 5. Thin gray line/border */}
       <div className="absolute inset-0 border border-gray-600 pointer-events-none"></div>
     </div>
   );
-}
+};
 
 export default OverLayInfo;
