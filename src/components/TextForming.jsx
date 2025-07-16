@@ -282,10 +282,10 @@ function Particles({ textCoordinates }) {
 
 const Scene = () => {
   const allCoordinates = useMemo(() => {
-    const pixelCoords = createTextCoordinates("COMING", 1.2, 1.0)
+    const pixelCoords = createTextCoordinates("PORTAL LOADING", 0.9, 1.0)
       .map(coord => new THREE.Vector3(coord.x, coord.y + 1.5, coord.z));
     
-    const saffronCoords = createTextCoordinates("SOON...", 1.2, 1.0)
+    const saffronCoords = createTextCoordinates("", 1.2, 1.0)
       .map(coord => new THREE.Vector3(coord.x, coord.y + 1.5 - 1.8, coord.z));
     
     return [...pixelCoords, ...saffronCoords];
