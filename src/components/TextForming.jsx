@@ -52,27 +52,33 @@ const createTextCoordinates = (() => {
 function Particles({ textCoordinates }) {
   const meshRef = useRef();
   const { viewport, camera } = useThree();
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [mouseState, setMouseState] = useState({ x: 0, y: 0, active: false });
 
   const particleCount = textCoordinates.length;
 
-  // Mouse event handlers
+  // Mouse event handlers with smooth tracking
   useEffect(() => {
     const handleMouseMove = (event) => {
       const rect = event.target.getBoundingClientRect();
       const x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
       const y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-      setMousePosition({ x, y });
+      setMouseState({ x, y, active: true });
+    };
+
+    const handleMouseOut = () => {
+      setMouseState(prev => ({ ...prev, active: false }));
     };
 
     const canvas = document.querySelector('canvas');
     if (canvas) {
       canvas.addEventListener('mousemove', handleMouseMove);
+      canvas.addEventListener('mouseout', handleMouseOut);
     }
 
     return () => {
       if (canvas) {
         canvas.removeEventListener('mousemove', handleMouseMove);
+        canvas.removeEventListener('mouseout', handleMouseOut);
       }
     };
   }, []);
@@ -110,11 +116,13 @@ function Particles({ textCoordinates }) {
         floatOffset: Math.random() * 0.05,
         cosOffset: Math.random() * 0.03,
         glowOffset: Math.random() * 0.2,
-        friction: 0.9,
-        ease: 0.08,
-        // Add random deflection angle for each particle
-        deflectionAngle: Math.random() * Math.PI * 2,
-        deflectionVariation: Math.random() * 0.1 + 0.5, // 0.5 to 1.0 multiplier
+        // Smooth mouse interaction properties (matching canvas component)
+        isDead: false,
+        isHidden: false,
+        // Enhanced smooth physics properties
+        friction: 0.85, // Slightly reduced for smoother movement
+        ease: 0.02, // Reduced for gentler return to origin
+        maxVelocity: 0.5, // Limit maximum velocity for stability
       });
 
       matricesArray.push(new THREE.Matrix4());
@@ -128,7 +136,7 @@ function Particles({ textCoordinates }) {
     };
   }, [particleCount, textCoordinates, viewport]);
 
-  // Optimize frame loop with batched updates
+  // Optimize frame loop with smooth mouse interaction
   useFrame((state) => {
     if (!meshRef.current) return;
 
@@ -137,9 +145,13 @@ function Particles({ textCoordinates }) {
     let colorNeedsUpdate = false;
 
     // Convert mouse position to world coordinates
-    const mouseRadius = 0.7; // Reduced interaction radius
-    const mouseWorldX = mousePosition.x * viewport.width * 0.5;
-    const mouseWorldY = mousePosition.y * viewport.height * 0.5;
+    const mouseWorldX = mouseState.x * viewport.width * 0.5;
+    const mouseWorldY = mouseState.y * viewport.height * 0.5;
+
+    // Constants for smooth interaction (matching canvas component behavior)
+    const mouseForce = 800; // Force strength
+    const noise = 0.3; // Random noise for natural movement
+    const gravityFactor = 0.9; // Damping factor
 
     for (let i = 0; i < particleCount; i++) {
       const particle = particles[i];
@@ -160,29 +172,77 @@ function Particles({ textCoordinates }) {
         if (progress >= 0.9) {
           particle.x = particle.currentPosition.x;
           particle.y = particle.currentPosition.y;
-          const dx = mouseWorldX - particle.x;
-          const dy = mouseWorldY - particle.y;
+
+          // Calculate forces toward origin with improved precision (from canvas component)
+          const dx = particle.originX - particle.x + (Math.random() - 0.5) * noise;
+          const dy = particle.originY - particle.y + (Math.random() - 0.5) * noise;
           const distance = Math.sqrt(dx * dx + dy * dy);
-          
-          if (distance < mouseRadius) {
-            const normalizedDistance = distance / mouseRadius;
-            const force = (1 - normalizedDistance) * 0.3; 
-            
-            const deflectionAngle = particle.deflectionAngle + Math.sin(time * 2 + i * 0.1) * 0.3;
-            
-            particle.vx += Math.cos(deflectionAngle) * force * particle.deflectionVariation;
-            particle.vy += Math.sin(deflectionAngle) * force * particle.deflectionVariation;
+
+          // Improved force calculation for better repositioning
+          let force;
+          if (distance < 0.05) {
+            // When very close to origin, use stronger force with distance-based scaling
+            force = 0.1 * (distance / 0.05);
+          } else {
+            // Normal force for farther particles
+            force = 0.02 * distance;
           }
 
-          // Update positions with physics
-          particle.x += (particle.vx *= particle.friction) + (particle.originX - particle.x) * particle.ease;
-          particle.y += (particle.vy *= particle.friction) + (particle.originY - particle.y) * particle.ease;
+          if (distance > 0) {
+            particle.vx += (dx / distance) * force * 0.1;
+            particle.vy += (dy / distance) * force * 0.1;
+          }
+
+          // Smooth mouse interaction - focused on single letter area
+          if (mouseState.active) {
+            const mdx = particle.x - mouseWorldX;
+            const mdy = particle.y - mouseWorldY;
+            const mdist = Math.sqrt(mdx * mdx + mdy * mdy);
+
+            if (mdist > 0 && mdist < 0.8) { // Much smaller radius for single letter focus
+              const mforce = mouseForce / (mdist * 1000); // Scale down for Three.js coordinates
+              particle.vx += (mdx / mdist) * mforce * 0.1;
+              particle.vy += (mdy / mdist) * mforce * 0.1;
+            }
+          }
+
+          // Improved damping - stronger when close to origin for better settling
+          let dampingFactor = gravityFactor;
+          if (!mouseState.active && distance < 0.1) {
+            // Apply stronger damping when close to origin and mouse is not active
+            dampingFactor = Math.max(0.8, gravityFactor);
+          }
+
+          particle.vx *= dampingFactor;
+          particle.vy *= dampingFactor;
+
+          // Limit velocity to prevent instability
+          const currentVelocity = Math.sqrt(particle.vx * particle.vx + particle.vy * particle.vy);
+          if (currentVelocity > particle.maxVelocity) {
+            const scale = particle.maxVelocity / currentVelocity;
+            particle.vx *= scale;
+            particle.vy *= scale;
+          }
+
+          // Snap to origin if very close and moving slowly
+          if (!mouseState.active && distance < 0.01 && 
+              Math.abs(particle.vx) < 0.001 && Math.abs(particle.vy) < 0.001) {
+            particle.x = particle.originX;
+            particle.y = particle.originY;
+            particle.vx = 0;
+            particle.vy = 0;
+          } else {
+            // Update position
+            particle.x += particle.vx;
+            particle.y += particle.vy;
+          }
 
           // Apply the calculated position back to currentPosition
           particle.currentPosition.x = particle.x;
           particle.currentPosition.y = particle.y;
 
-          particle.currentPosition.y += Math.sin(time * 1.5 + particle.floatOffset) * 0.06
+          // Add subtle floating animation
+          particle.currentPosition.y += Math.sin(time * 1.5 + particle.floatOffset) * 0.06;
           particle.currentPosition.x += Math.cos(time * 1.2 + particle.cosOffset) * 0.01;
         }
 
@@ -191,7 +251,7 @@ function Particles({ textCoordinates }) {
         matrix.makeScale(scale, scale, scale);
         matrix.setPosition(particle.currentPosition);
 
-        const glowIntensity = 0.8 + Math.sin(time * 3 + particle.glowOffset) * 0.0;
+        const glowIntensity = 0.8 + Math.sin(time * 3 + particle.glowOffset) * 0.2;
         const color = colors[i];
         color.copy(particle.baseColor).multiplyScalar(glowIntensity);
 
