@@ -35,6 +35,7 @@ const OverLayInfo = () => {
           />
           <img
             src="/LinkedIn.svg"
+            onClick={()=> window.open("https://www.linkedin.com/company/pixel-saffron", "_blank")}
             className="h-10 hover:scale-[1.1] transition"
           />
         </div>
