@@ -25,23 +25,20 @@ const OverLayInfo = () => {
       </div>
       
       {/* 3. Connect with us - Bottom Right */}
-      {/* <div className="absolute bottom-0 right-0 p-10 text-gray-200 pointer-events-auto">
-        <div className="flex items-center gap-2 cursor-pointer hover:text-yellow-500 transition-colors">
-          <span className="text-lg font-light">Connect with us</span>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" className="rotate-90">
-            <path d="M12 5L19 12L12 19" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-          </svg>
+      <div className="absolute bottom-0 right-0 p-10 text-gray-200 pointer-events-auto">
+        <div className="flex flex-col items-center gap-2 cursor-pointer hover:text-yellow-500 transition-colors">
+          {/* <span className="text-lg font-light">Connect with us</span> */}
+          <img src="/connectWithUs.svg" alt="Connect with us" className="h-[180px]" />
+          <img src="/LinkedIn.svg" className="h-10 hover:scale-[1.1] transition"/>
         </div>
-      </div> */}
+      </div>
       
       {/* 4. Notify Me - Bottom Center */}
       <div className="absolute bottom-10 left-1/2 transform -translate-x-1/2 pointer-events-auto">
         <button className="flex items-center gap-3 bg-transparent border border-gray-400 rounded-full px-6 py-3 text-gray-200 hover:border-yellow-500 hover:text-yellow-500 transition-colors">
           <span className="text-lg font-light">Notify Me</span>
           <div className="w-8 h-8 bg-white rounded-full flex items-center justify-center">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" className="rotate-90">
-              <path d="M12 5L19 12L12 19" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
+            <img src="/arrow.svg" alt="Arrow" className=" w-4 h-4" />
           </div>
         </button>
       </div>
