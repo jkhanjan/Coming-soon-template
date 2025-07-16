@@ -42,9 +42,9 @@ const GlowingRing = () => {
   });
 
   return (
-    <group ref={ringRef} position={[0, -1.5, 0]} rotation={[-Math.PI / 2.0, 0, 0.78]}>
+    <group ref={ringRef} position={[0, -1.5, -1.1]} rotation={[-Math.PI / 1.9, 0, 1.5]}> // Adjusted position and rotation
       <mesh ref={torusRef}>
-        <ringGeometry args={[3.3, 3.0, 4]} />
+        <ringGeometry args={[4.4, 4.3, 4]} /> // Adjusted ring geometry 
         <meshBasicMaterial color={"#FFD700"} side={THREE.DoubleSide} />
       </mesh>
       
